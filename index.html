@@ -1,913 +1,424 @@
-
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Insta</title>
-
-  <style>
-    body {
-      margin: 0;
-      background: #fafafa;
-      font-family: sans-serif;
-    }
-
-    .post {
-      background: white;
-      max-width: 400px;
-      margin: 20px auto;
-      border: 1px solid #ddd;
-      border-radius: 8px;
-    }
-
-    .top {
-      display: flex;
-      align-items: center;
-      padding: 10px;
-    }
-
-    .avatar {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: #f09433;
-      margin-right: 10px;
-    }
-
-    .pic {
-      width: 100%;
-      height: 300px;
-      background: #ccc;
-      object-fit: cover;
-      display: block;
-    }
-
-    .bottom {
-      padding: 10px;
-    }
-
-    .like {
-      font-size: 24px;
-      background: none;
-      border: none;
-    }
-
-    .new {
-      max-width: 400px;
-      margin: 20px auto;
-      padding: 10px;
-      background: white;
-      border: 1px solid #ddd;
-      border-radius: 8px;
-      box-sizing: border-box;
-    }
-
-    .new input {
-      display: block;
-      margin-bottom: 8px;
-      width: 100%;
-      box-sizing: border-box;
-      padding: 8px;
-    }
-
-    button {
-      cursor: pointer;
-      padding: 8px 14px;
-    }
-
-    .comment-box {
-      margin-top: 10px;
-    }
-
-    .comment-box input {
-      width: 65%;
-      padding: 8px;
-      box-sizing: border-box;
-    }
-
-    .comment {
-      font-size: 14px;
-      margin: 8px 0;
-    }
-
-    .comment-count {
-      color: #555;
-      font-size: 14px;
-      margin: 10px 0;
-    }
-
-    .delete-btn {
-      border: none;
-      background: none;
-      padding: 3px 6px;
-      font-size: 15px;
-    }
-
-    .feed-controls {
-      max-width: 400px;
-      margin: 20px auto;
-      padding: 0 10px;
-      display: flex;
-      gap: 10px;
-    }
-
-    .active-btn {
-      background: #0095f6;
-      color: white;
-      border: none;
-      border-radius: 5px;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insta</title>
+<style>
+:root{--bg:#fafafa;--card:#fff;--line:#dbdbdb;--text:#262626;--sub:#8e8e8e;--blue:#0095f6}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#121212;--line:#262626;--text:#f5f5f5;--sub:#a8a8a8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"Segoe UI",Roboto,sans-serif}
+.hidden{display:none!important}
+.logo{font-family:"Brush Script MT","Segoe Script",cursive;font-size:42px;margin:0 0 20px;text-align:center}
+.auth-wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+.auth-card{width:100%;max-width:350px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:30px 24px}
+.auth-card input,.pad input[type=text]{width:100%;padding:11px;margin-bottom:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);font-size:16px}
+.btn{width:100%;padding:11px;border:none;border-radius:8px;background:var(--blue);color:#fff;font-weight:600;font-size:15px;margin-top:6px}
+.btn.small{width:auto;padding:7px 16px;margin:8px 8px 0 0}
+.btn.gray{background:var(--line);color:var(--text)}
+button:disabled{opacity:.6}
+.switch{width:100%;max-width:350px;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px;text-align:center;font-size:14px}
+.switch a{color:var(--blue);font-weight:600;cursor:pointer}
+.msg{color:#ed4956;font-size:13px;min-height:18px;margin:6px 0;text-align:center}
+nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:8px 14px}
+nav .logo{font-size:30px;margin:0;cursor:pointer}
+nav button{background:none;border:none;font-size:22px;color:var(--text);margin-left:8px;padding:4px}
+nav .lo{font-size:14px;color:var(--sub)}
+.container{max-width:470px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;margin-bottom:16px;overflow:hidden}
+.pad{padding:14px}
+.top{display:flex;align-items:center;padding:10px}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;margin-right:10px;flex-shrink:0}
+.avatar.big{width:64px;height:64px;font-size:26px;margin-right:16px}
+.uname{cursor:pointer}
+.pic{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#ccc}
+.body{padding:8px 12px 12px}
+.ic{background:none;border:none;font-size:26px;padding:2px 8px 2px 0}
+.likes{font-weight:600;margin:4px 0}
+.cap,.cm{font-size:14px;margin:3px 0;word-break:break-word}
+.cm{display:flex;justify-content:space-between;gap:8px}
+.cnt{color:var(--sub);font-size:14px;margin:4px 0}
+.addc{display:flex;align-items:center;margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
+.addc input{flex:1;border:none;background:none;color:var(--text);font-size:14px;outline:none}
+.addc a{color:var(--blue);font-weight:600;cursor:pointer;font-size:14px}
+.cm a{cursor:pointer}
+.empty{text-align:center;color:var(--sub);margin-top:40px}
+.profile{display:flex;align-items:center;padding:16px}
+</style>
 </head>
-
 <body>
 
-  <!-- SIGN UP / LOGIN -->
-  <div class="new" id="auth">
+<div id="loading" class="empty">Loading...</div>
 
-    <input type="email" id="email" placeholder="Email" />
-
-    <input
-      type="password"
-      id="password"
-      placeholder="Password (kam se kam 6)"
-    />
-
-    <button onclick="signUp()">Sign up</button>
-    <button onclick="logIn()">Login</button>
-
+<!-- LOGIN PAGE -->
+<div id="loginView" class="auth-wrap hidden">
+  <div class="auth-card">
+    <div class="logo">Insta</div>
+    <input id="lEmail" type="email" placeholder="Email">
+    <input id="lPass" type="password" placeholder="Password">
+    <div class="msg" id="loginMsg"></div>
+    <button class="btn" onclick="logIn()">Log in</button>
   </div>
+  <div class="switch">Account nahi hai? <a onclick="goSignup()">Sign up</a></div>
+</div>
 
-
-  <!-- USER BAR -->
-  <div class="new" id="userbar" style="display: none">
-
-    <span id="who"></span>
-
-    <button onclick="logOut()">Logout</button>
-
+<!-- SIGNUP PAGE -->
+<div id="signupView" class="auth-wrap hidden">
+  <div class="auth-card">
+    <div class="logo">Insta</div>
+    <input id="sName" type="text" placeholder="Username">
+    <input id="sEmail" type="email" placeholder="Email">
+    <input id="sPass" type="password" placeholder="Password (kam se kam 6)">
+    <div class="msg" id="signupMsg"></div>
+    <button class="btn" onclick="signUp()">Sign up</button>
   </div>
+  <div class="switch">Pehle se account hai? <a onclick="goLogin()">Log in</a></div>
+</div>
 
+<!-- APP -->
+<div id="appView" class="hidden">
+  <nav>
+    <div class="logo" onclick="goHome()">Insta</div>
+    <div>
+      <button onclick="goHome()">🏠</button>
+      <button onclick="toggleNew()">➕</button>
+      <button class="lo" onclick="logOut()">Logout</button>
+    </div>
+  </nav>
 
-  <!-- UPLOAD BOX -->
-  <div class="new" id="uploadbox" style="display:none">
+  <div class="container">
+    <div id="newPost" class="card pad hidden">
+      <input type="file" id="file" accept="image/*">
+      <input type="text" id="caption" placeholder="Caption likho...">
+      <div class="msg" id="postMsg"></div>
+      <button class="btn" id="shareBtn" onclick="addPost()">Share</button>
+    </div>
 
-    <input type="file" id="file" accept="image/*" />
-
-    <input type="text" id="caption" placeholder="Caption likho..." />
-
-    <button onclick="addPost()">Post</button>
-
+    <div id="profilebox" class="card hidden"></div>
+    <div id="feed"></div>
   </div>
-
-
-  <!-- FEED CONTROLS -->
-  <div class="feed-controls">
-
-    <button id="followingBtn" onclick="toggleFollowingFeed()">
-      Following
-    </button>
-
-    <button onclick="showAllPosts()">
-      All Posts
-    </button>
-
-  </div>
-
-
-  <!-- PROFILE BOX -->
-  <div class="new" id="profilebox" style="display:none"></div>
-
-
-  <!-- FEED -->
-  <div id="feed"></div>
-
-
-  <!-- SUPABASE -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <script>
-
-    const db = supabase.createClient(
-      "https://kdyarmjzcmzxjqwvrbzg.supabase.co",
-      "sb_publishable_mo90XY1ynQK3VGNcFCH4AA_yI_rv1Nr"
-    );
-
-    let posts = [];
-
-    let currentUser = null;
-
-    let profileId = null;
-
-    // NEW: Following system variables
-    let followingIds = [];
-
-    let followingOnly = false;
-
-
-    // SIGN UP
-    async function signUp() {
-
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-
-      const { error } = await db.auth.signUp({
-        email,
-        password
-      });
-
-      if (error) {
-        alert(error.message);
-        return;
-      }
-
-      alert("Account ban gaya! Ab Login dabao.");
-    }
-
-
-    // LOGIN
-    async function logIn() {
-
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-
-      const { error } = await db.auth.signInWithPassword({
-        email,
-        password
-      });
-
-      if (error) {
-        alert(error.message);
-        return;
-      }
-
-      await checkUser();
-    }
-
-
-    // LOGOUT
-    async function logOut() {
-
-      await db.auth.signOut();
-
-      profileId = null;
-      followingOnly = false;
-      followingIds = [];
-
-      await checkUser();
-    }
-
-
-    // CHECK USER
-    async function checkUser() {
-
-      const { data } = await db.auth.getSession();
-
-      currentUser = data.session
-        ? data.session.user
-        : null;
-
-      document.getElementById("auth").style.display =
-        currentUser ? "none" : "block";
-
-      document.getElementById("userbar").style.display =
-        currentUser ? "block" : "none";
-
-      document.getElementById("uploadbox").style.display =
-        currentUser ? "block" : "none";
-
-      if (currentUser) {
-
-        document.getElementById("who").innerText =
-          currentUser.email.split("@")[0];
-
-        await loadFollowing();
-
-      } else {
-
-        followingIds = [];
-        followingOnly = false;
-
-      }
-
-      updateFollowingButton();
-
-      await loadPosts();
-    }
-
-
-    // LOAD MY FOLLOWING LIST
-    async function loadFollowing() {
-
-      followingIds = [];
-
-      if (!currentUser) return;
-
-      const { data, error } = await db
-        .from("follows")
-        .select("following")
-        .eq("follower", currentUser.id);
-
-      if (error) {
-
-        alert("Following list error: " + error.message);
-
-        return;
-      }
-
-      followingIds = (data || []).map(function (item) {
-        return item.following;
-      });
-
-    }
-
-
-    // FOLLOWING FEED BUTTON
-    async function toggleFollowingFeed() {
-
-      if (!currentUser) {
-
-        alert("Following posts dekhne ke liye pehle login karo");
-
-        return;
-      }
-
-      followingOnly = !followingOnly;
-
-      if (followingOnly) {
-        await loadFollowing();
-      }
-
-      updateFollowingButton();
-
-      profileId = null;
-
-      document.getElementById("profilebox").style.display = "none";
-
-      render();
-    }
-
-
-    // SHOW ALL POSTS
-    function showAllPosts() {
-
-      followingOnly = false;
-
-      profileId = null;
-
-      document.getElementById("profilebox").style.display = "none";
-
-      updateFollowingButton();
-
-      render();
-    }
-
-
-    // UPDATE BUTTON DESIGN
-    function updateFollowingButton() {
-
-      const btn = document.getElementById("followingBtn");
-
-      btn.innerText = followingOnly
-        ? "Following ✓"
-        : "Following";
-
-      btn.className = followingOnly
-        ? "active-btn"
-        : "";
-
-    }
-
-
-    // ESCAPE HTML
-    function esc(t) {
-
-      const d = document.createElement("div");
-
-      d.innerText = t || "";
-
-      return d.innerHTML;
-    }
-
-
-    // LOAD POSTS + LIKES + COMMENTS
-    async function loadPosts() {
-
-      const { data, error } = await db
-        .from("posts")
-        .select(`
-          *,
-          like_rows:likes(user_id),
-          comments(id, user_id, username, text, created_at)
-        `)
-        .order("created_at", {
-          ascending: false
-        });
-
-      if (error) {
-
-        alert(error.message);
-
-        return;
-      }
-
-      posts = data.map(function (r) {
-
-        const likeRows = r.like_rows || [];
-
-        return {
-
-          id: r.id,
-
-          userId: r.user_id,
-
-          user: r.username,
-
-          caption: r.caption,
-
-          image: r.image_url,
-
-          likes: likeRows.length,
-
-          comments: (r.comments || []).sort(function (a, b) {
-            return new Date(a.created_at) - new Date(b.created_at);
-          }),
-
-          liked: currentUser
-            ? likeRows.some(function (l) {
-                return l.user_id === currentUser.id;
-              })
-            : false
-
-        };
-
-      });
-
-      render();
-    }
-
-
-    // RENDER POSTS
-    function render() {
-
-      const feed = document.getElementById("feed");
-
-      feed.innerHTML = "";
-
-      let visiblePosts = 0;
-
-      posts.forEach(function (p, i) {
-
-        // PROFILE FILTER
-        if (profileId && p.userId !== profileId) return;
-
-        // NEW: FOLLOWING FEED FILTER
-        if (
-          followingOnly &&
-          !followingIds.includes(p.userId)
-        ) return;
-
-        visiblePosts++;
-
-        feed.innerHTML += `
-
-          <div class="post">
-
-            <div class="top">
-
-              <div class="avatar"></div>
-
-              <b
-                onclick="showProfile(${i})"
-                style="cursor:pointer">
-                ${esc(p.user)}
-              </b>
-
-            </div>
-
-            ${
-              p.image
-                ? `<img class="pic" src="${esc(p.image)}">`
-                : `<div class="pic"></div>`
-            }
-
-            <div class="bottom">
-
-              <!-- LIKE BUTTON -->
-              <button class="like"
-                onclick="toggleLike(${i})">
-
-                ${p.liked ? "❤️" : "🤍"}
-
-              </button>
-
-              <p>${p.likes} likes</p>
-
-              <!-- CAPTION -->
-              <p>
-                <b>${esc(p.user)}</b>
-                ${esc(p.caption)}
-              </p>
-
-              <!-- COMMENT COUNT -->
-              <p class="comment-count">
-                💬 ${p.comments.length} comments
-              </p>
-
-              <!-- SHOW COMMENTS -->
-              ${p.comments.map(function (c) {
-
-                return `
-
-                  <p class="comment">
-
-                    <b>${esc(c.username)}</b>
-                    ${esc(c.text)}
-
-                    ${
-                      currentUser && c.user_id === currentUser.id
-                        ? `
-                          <button
-                            class="delete-btn"
-                            onclick="deleteComment('${c.id}')">
-                            🗑️
-                          </button>
-                        `
-                        : ""
-                    }
-
-                  </p>
-
-                `;
-
-              }).join("")}
-
-              <!-- ADD COMMENT -->
-              <div class="comment-box">
-
-                <input
-                  id="c${i}"
-                  placeholder="Comment likho..."
-                >
-
-                <button onclick="addComment(${i})">
-                  Send
-                </button>
-
-              </div>
-
-            </div>
-
-          </div>
-
-        `;
-
-      });
-
-
-      // EMPTY FEED MESSAGE
-      if (visiblePosts === 0) {
-
-        feed.innerHTML = followingOnly
-          ? "<p style='text-align:center'>Abhi tum kisi ko follow nahi kar rahe, ya unki koi post nahi hai.</p>"
-          : "<p style='text-align:center'>Abhi koi post available nahi hai.</p>";
-
-      }
-
-    }
-
-
-    // DATABASE LIKE / UNLIKE
-    async function toggleLike(i) {
-
-      if (!currentUser) {
-
-        alert("Pehle login karo");
-
-        return;
-      }
-
-      const p = posts[i];
-
-      let res;
-
-      if (p.liked) {
-
-        res = await db.from("likes")
-          .delete()
-          .eq("post_id", p.id)
-          .eq("user_id", currentUser.id);
-
-      } else {
-
-        res = await db.from("likes")
-          .insert({
-            post_id: p.id
-          });
-
-      }
-
-      if (res.error) {
-
-        alert(res.error.message);
-
-        return;
-      }
-
-      await loadPosts();
-    }
-
-
-    // ADD COMMENT
-    async function addComment(i) {
-
-      if (!currentUser) {
-
-        alert("Pehle login karo");
-
-        return;
-      }
-
-      const text = document
-        .getElementById("c" + i)
-        .value
-        .trim();
-
-      if (!text) return;
-
-      const { error } = await db.from("comments").insert({
-
-        post_id: posts[i].id,
-
-        user_id: currentUser.id,
-
-        username: currentUser.email.split("@")[0],
-
-        text: text
-
-      });
-
-      if (error) {
-
-        alert(error.message);
-
-        return;
-      }
-
-      await loadPosts();
-    }
-
-
-    // SHOW PROFILE
-    async function showProfile(i) {
-
-      const p = posts[i];
-
-      if (!p.userId) {
-
-        alert("Is purane post ka profile nahi hai");
-
-        return;
-      }
-
-      profileId = p.userId;
-
-      const a = await db.from("follows")
-        .select("*", { count: "exact", head: true })
-        .eq("following", profileId);
-
-      const b = await db.from("follows")
-        .select("*", { count: "exact", head: true })
-        .eq("follower", profileId);
-
-      if (a.error || b.error) {
-
-        alert((a.error || b.error).message);
-
-        return;
-      }
-
-      let isFollowing = false;
-
-      if (currentUser) {
-
-        const r = await db.from("follows")
-          .select("*")
-          .eq("follower", currentUser.id)
-          .eq("following", profileId);
-
-        if (r.error) {
-
-          alert(r.error.message);
-
-          return;
-        }
-
-        isFollowing = r.data && r.data.length > 0;
-      }
-
-      const mine = currentUser && currentUser.id === profileId;
-
-      const box = document.getElementById("profilebox");
-
-      box.style.display = "block";
-
-      box.innerHTML = `
-
-        <b>${esc(p.user)}</b><br>
-
-        ${a.count || 0} followers · ${b.count || 0} following
-
-        <br><br>
-
-        ${
-          mine
-            ? ""
-            : `<button onclick="toggleFollow(${isFollowing}, ${i})">
-                ${isFollowing ? "Unfollow" : "Follow"}
-              </button>`
-        }
-
-        <button onclick="showFeed()">⬅ Feed</button>
-
-      `;
-
-      render();
-    }
-
-
-    // FOLLOW / UNFOLLOW
-    async function toggleFollow(isFollowing, i) {
-
-      if (!currentUser) {
-
-        alert("Pehle login karo");
-
-        return;
-      }
-
-      const target = posts[i].userId;
-
-      let res;
-
-      if (isFollowing) {
-
-        res = await db.from("follows")
-          .delete()
-          .eq("follower", currentUser.id)
-          .eq("following", target);
-
-      } else {
-
-        res = await db.from("follows")
-          .insert({
-            following: target
-          });
-
-      }
-
-      if (res.error) {
-
-        alert(res.error.message);
-
-        return;
-      }
-
-      await loadFollowing();
-
-      await showProfile(i);
-
-    }
-
-
-    // BACK TO FEED
-    function showFeed() {
-
-      profileId = null;
-
-      document.getElementById("profilebox").style.display = "none";
-
-      render();
-    }
-
-
-    // DELETE COMMENT
-    async function deleteComment(commentId) {
-
-      if (!currentUser) {
-
-        alert("Pehle login karo");
-
-        return;
-      }
-
-      const confirmDelete = confirm(
-        "Kya tum ye comment delete karna chahte ho?"
-      );
-
-      if (!confirmDelete) return;
-
-      const { error } = await db
-        .from("comments")
-        .delete()
-        .eq("id", commentId)
-        .eq("user_id", currentUser.id);
-
-      if (error) {
-
-        alert(error.message);
-
-        return;
-      }
-
-      alert("Comment delete ho gaya!");
-
-      await loadPosts();
-    }
-
-
-    // ADD POST
-    async function addPost() {
-
-      if (!currentUser) {
-
-        alert("Pehle login karo");
-
-        return;
-      }
-
-      const file = document.getElementById("file").files[0];
-
-      const caption = document.getElementById("caption").value;
-
-      if (!file) {
-
-        alert("Pehle photo chuno");
-
-        return;
-      }
-
-      const name =
-        Date.now() + "_" +
-        file.name.replace(/[^a-zA-Z0-9.]/g, "_");
-
-
-      // UPLOAD IMAGE
-      const up = await db.storage
-        .from("photos")
-        .upload(name, file);
-
-      if (up.error) {
-
-        alert(up.error.message);
-
-        return;
-      }
-
-
-      // GET IMAGE URL
-      const url = db.storage
-        .from("photos")
-        .getPublicUrl(name)
-        .data.publicUrl;
-
-
-      // INSERT POST
-      const ins = await db.from("posts").insert({
-
-        user_id: currentUser.id,
-
-        username: currentUser.email.split("@")[0],
-
-        caption: caption,
-
-        image_url: url
-
-      });
-
-      if (ins.error) {
-
-        alert(ins.error.message);
-
-        return;
-      }
-
-
-      // CLEAR INPUTS
-      document.getElementById("caption").value = "";
-
-      document.getElementById("file").value = "";
-
-
-      // RELOAD FEED
-      await loadPosts();
-    }
-
-
-    // INITIAL USER CHECK
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const db = supabase.createClient(
+  "https://kdyarmjzcmzxjqwvrbzg.supabase.co",
+  "sb_publishable_mo90XY1ynQK3VGNcFCH4AA_yI_rv1Nr"
+);
+
+let currentUser = null;
+let posts = [];
+let profileId = null;
+
+const $ = function (id) { return document.getElementById(id); };
+
+function esc(t) {
+  return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+
+function nameOf(u) {
+  return (u.user_metadata && u.user_metadata.username) || u.email.split("@")[0];
+}
+
+function show(id) {
+  ["loading", "loginView", "signupView", "appView"].forEach(function (v) {
+    $(v).classList.add("hidden");
+  });
+  $(id).classList.remove("hidden");
+}
+
+function goSignup() { $("loginMsg").innerText = ""; show("signupView"); }
+function goLogin() { $("signupMsg").innerText = ""; show("loginView"); }
+
+async function signUp() {
+  const username = $("sName").value.trim();
+  const email = $("sEmail").value.trim();
+  const password = $("sPass").value;
+
+  if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) {
+    $("signupMsg").innerText = "Username 3-20 akshar ka ho: letters, numbers, _";
+    return;
+  }
+  if (!email || password.length < 6) {
+    $("signupMsg").innerText = "Email daalo aur password kam se kam 6 akshar ka rakho";
+    return;
+  }
+
+  $("signupMsg").innerText = "Account ban raha hai...";
+  const { data, error } = await db.auth.signUp({
+    email: email,
+    password: password,
+    options: { data: { username: username } }
+  });
+
+  if (error) {
+    $("signupMsg").innerText = error.message;
+    return;
+  }
+  if (data.session) {
     checkUser();
+  } else {
+    goLogin();
+    $("loginMsg").innerText = "Account ban gaya! Ab login karo.";
+  }
+}
 
-  </script>
+async function logIn() {
+  const email = $("lEmail").value.trim();
+  const password = $("lPass").value;
+  if (!email || !password) {
+    $("loginMsg").innerText = "Email aur password daalo";
+    return;
+  }
+  $("loginMsg").innerText = "Login ho raha hai...";
+  const { error } = await db.auth.signInWithPassword({ email: email, password: password });
+  if (error) {
+    $("loginMsg").innerText = error.message;
+    return;
+  }
+  $("loginMsg").innerText = "";
+  checkUser();
+}
 
+async function logOut() {
+  await db.auth.signOut();
+  profileId = null;
+  checkUser();
+}
+
+async function checkUser() {
+  const { data } = await db.auth.getSession();
+  currentUser = data.session ? data.session.user : null;
+  if (currentUser) {
+    show("appView");
+    showFeed();
+    loadPosts();
+  } else {
+    show("loginView");
+  }
+}
+
+function toggleNew() { $("newPost").classList.toggle("hidden"); }
+
+function goHome() { showFeed(); loadPosts(); }
+
+function showFeed() {
+  profileId = null;
+  $("profilebox").classList.add("hidden");
+  render();
+}
+
+async function loadPosts() {
+  const { data, error } = await db
+    .from("posts")
+    .select("*, like_rows:likes(user_id), comments(id, user_id, username, text, created_at)")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  posts = data.map(function (r) {
+    return {
+      id: r.id,
+      userId: r.user_id,
+      user: r.username,
+      caption: r.caption,
+      image: r.image_url,
+      likes: r.like_rows.length,
+      comments: (r.comments || []).sort(function (a, b) {
+        return new Date(a.created_at) - new Date(b.created_at);
+      }),
+      liked: currentUser
+        ? r.like_rows.some(function (l) { return l.user_id === currentUser.id; })
+        : false
+    };
+  });
+  render();
+}
+
+function render() {
+  const list = posts
+    .map(function (p, i) { return { p: p, i: i }; })
+    .filter(function (x) { return !profileId || x.p.userId === profileId; });
+
+  if (!list.length) {
+    $("feed").innerHTML = '<p class="empty">Abhi koi post nahi hai 📷</p>';
+    return;
+  }
+
+  $("feed").innerHTML = list.map(function (x) {
+    const p = x.p, i = x.i;
+    const u = p.user || "user";
+    return `
+    <div class="card">
+      <div class="top">
+        <div class="avatar">${esc(u.charAt(0).toUpperCase())}</div>
+        <b class="uname" onclick="showProfile(${i})">${esc(u)}</b>
+      </div>
+      ${p.image ? `<img class="pic" src="${esc(p.image)}" loading="lazy">` : `<div class="pic"></div>`}
+      <div class="body">
+        <div>
+          <button class="ic" onclick="toggleLike(${i})">${p.liked ? "❤️" : "🤍"}</button>
+          <button class="ic" onclick="document.getElementById('c${i}').focus()">💬</button>
+        </div>
+        <div class="likes">${p.likes} likes</div>
+        <div class="cap"><b>${esc(u)}</b> ${esc(p.caption)}</div>
+        ${p.comments.length ? `<div class="cnt">${p.comments.length} comments</div>` : ""}
+        ${p.comments.map(function (c) {
+          return `<div class="cm"><span><b>${esc(c.username)}</b> ${esc(c.text)}</span>${
+            currentUser && c.user_id === currentUser.id
+              ? `<a onclick="delComment(${c.id})">🗑️</a>` : ""
+          }</div>`;
+        }).join("")}
+        <div class="addc">
+          <input id="c${i}" placeholder="Comment likho...">
+          <a onclick="addComment(${i})">Post</a>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+async function toggleLike(i) {
+  const p = posts[i];
+  let res;
+  if (p.liked) {
+    res = await db.from("likes").delete()
+      .eq("post_id", p.id).eq("user_id", currentUser.id);
+  } else {
+    res = await db.from("likes").insert({ post_id: p.id });
+  }
+  if (res.error) {
+    alert(res.error.message);
+    return;
+  }
+  loadPosts();
+}
+
+async function addComment(i) {
+  const text = $("c" + i).value.trim();
+  if (!text) return;
+  const { error } = await db.from("comments").insert({
+    post_id: posts[i].id,
+    username: nameOf(currentUser),
+    text: text
+  });
+  if (error) {
+    alert(error.message);
+    return;
+  }
+  loadPosts();
+}
+
+async function delComment(id) {
+  const { error } = await db.from("comments").delete().eq("id", id);
+  if (error) {
+    alert(error.message);
+    return;
+  }
+  loadPosts();
+}
+
+async function addPost() {
+  const file = $("file").files[0];
+  const caption = $("caption").value.trim();
+
+  if (!file) {
+    $("postMsg").innerText = "Pehle photo chuno";
+    return;
+  }
+
+  $("shareBtn").disabled = true;
+  $("postMsg").innerText = "Upload ho raha hai...";
+
+  function fail(m) {
+    $("postMsg").innerText = m;
+    $("shareBtn").disabled = false;
+  }
+
+  const name = Date.now() + "_" + file.name.replace(/[^a-zA-Z0-9.]/g, "_");
+  const up = await db.storage.from("photos").upload(name, file);
+  if (up.error) return fail(up.error.message);
+
+  const url = db.storage.from("photos").getPublicUrl(name).data.publicUrl;
+
+  const ins = await db.from("posts").insert({
+    username: nameOf(currentUser),
+    caption: caption,
+    image_url: url
+  });
+  if (ins.error) return fail(ins.error.message);
+
+  $("file").value = "";
+  $("caption").value = "";
+  $("postMsg").innerText = "";
+  $("shareBtn").disabled = false;
+  $("newPost").classList.add("hidden");
+  loadPosts();
+}
+
+async function showProfile(i) {
+  const p = posts[i];
+  if (!p.userId) {
+    alert("Is purane post ka profile nahi hai");
+    return;
+  }
+  profileId = p.userId;
+
+  const a = await db.from("follows")
+    .select("*", { count: "exact", head: true }).eq("following", profileId);
+  const b = await db.from("follows")
+    .select("*", { count: "exact", head: true }).eq("follower", profileId);
+
+  let isF = false;
+  if (currentUser) {
+    const r = await db.from("follows").select("*")
+      .eq("follower", currentUser.id).eq("following", profileId);
+    isF = !!(r.data && r.data.length);
+  }
+
+  const mine = currentUser && currentUser.id === profileId;
+  const count = posts.filter(function (x) { return x.userId === profileId; }).length;
+  const u = p.user || "user";
+
+  const box = $("profilebox");
+  box.classList.remove("hidden");
+  box.innerHTML = `
+    <div class="profile">
+      <div class="avatar big">${esc(u.charAt(0).toUpperCase())}</div>
+      <div>
+        <b>${esc(u)}</b><br>
+        <span class="cnt">${count} posts · ${a.count || 0} followers · ${b.count || 0} following</span><br>
+        ${mine ? "" : `<button class="btn small" onclick="toggleFollow(${isF}, ${i})">${isF ? "Unfollow" : "Follow"}</button>`}
+        <button class="btn small gray" onclick="showFeed()">⬅ Feed</button>
+      </div>
+    </div>`;
+  render();
+  window.scrollTo(0, 0);
+}
+
+async function toggleFollow(isF, i) {
+  const target = posts[i].userId;
+  let res;
+  if (isF) {
+    res = await db.from("follows").delete()
+      .eq("follower", currentUser.id).eq("following", target);
+  } else {
+    res = await db.from("follows").insert({ following: target });
+  }
+  if (res.error) {
+    alert(res.error.message);
+    return;
+  }
+  showProfile(i);
+}
+
+checkUser();
+</script>
 </body>
 </html>
