@@ -1,3 +1,9 @@
+window.onerror = function (msg, src, line) {
+  alert("Error: " + msg + " (line " + line + ")");
+};
+window.onunhandledrejection = function (e) {
+  alert("Error: " + (e.reason && e.reason.message ? e.reason.message : e.reason));
+};
 const db = supabase.createClient(
   "https://kdyarmjzcmzxjqwvrbzg.supabase.co",
   "sb_publishable_mo90XY1ynQK3VGNcFCH4AA_yI_rv1Nr"
